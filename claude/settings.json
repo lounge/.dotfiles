@@ -1,7 +1,26 @@
 {
-  "model": "claude-fable-5[1m]",
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "opus"
+  },
+  "model": "fable",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash '/Users/lounge/.claude/hooks/herdr-agent-state.sh' session",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
   "enabledPlugins": {
-    "aspire@aspire-skills": true
+    "aspire@aspire-skills": true,
+    "cc-skills-golang@samber": false,
+    "postman@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "aspire-skills": {
@@ -9,7 +28,21 @@
         "source": "github",
         "repo": "microsoft/aspire-skills"
       }
+    },
+    "samber": {
+      "source": {
+        "source": "github",
+        "repo": "samber/cc"
+      }
     }
   },
-  "effortLevel": "high"
+  "effortLevel": "high",
+  "modelSettings": {
+    "claude-fable-5-1": {
+      "effortLevel": "high"
+    },
+    "claude-opus-5-5": {
+      "effortLevel": "xhigh"
+    }
+  }
 }
