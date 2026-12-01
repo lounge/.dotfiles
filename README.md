@@ -53,7 +53,7 @@ cd ~/.dotfiles
 |        | `git` | gitconfigs |
 |        | `ghostty` | ghostty config |
 |        | `zed` | zed settings |
-|        | `claude` | claude settings + global `CLAUDE.md` |
+|        | `claude` | claude settings, global `CLAUDE.md` + sub-agents (`~/.claude/agents`) |
 |        | `herdr` | herdr config |
 |        | `opencode` | opencode config |
 |        | `ngrok` | ngrok config (endpoints only, token via `~/.zshrc.local`) |
