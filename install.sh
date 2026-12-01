@@ -330,6 +330,8 @@ install_link() {
     link "$DOTFILES/claude/settings.json" "$HOME/.claude/settings.json"
     link "$DOTFILES/claude/CLAUDE.md"      "$HOME/.claude/CLAUDE.md"
     link "$DOTFILES/claude/agents"         "$HOME/.claude/agents"
+    # File-level link: ~/.claude/hooks also holds herdr's generated hook, so the dir itself stays unlinked
+    link "$DOTFILES/claude/hooks/no-attribution.sh" "$HOME/.claude/hooks/no-attribution.sh"
     # Claude Code writes a per-project autoMode.environment block (repo paths, internal
     # hosts) into the live settings.json. The clean filter declared in .gitattributes
     # drops it on commit so it never reaches the public repo. Filters are per-clone config.

@@ -56,7 +56,7 @@ cd ~/.dotfiles
 |        | `git` | gitconfigs (`.gitconfig-work` from the private overlay) |
 |        | `ghostty` | ghostty config |
 |        | `zed` | zed settings |
-|        | `claude` | claude settings, global `CLAUDE.md` + sub-agents (`~/.claude/agents`); sets the git clean filter that strips `autoMode` from `settings.json` on commit |
+|        | `claude` | claude settings, global `CLAUDE.md` + sub-agents (`~/.claude/agents`), the no-attribution commit hook; sets the git clean filter that strips `autoMode` from `settings.json` on commit |
 |        | `herdr` | herdr config |
 |        | `opencode` | opencode config |
 |        | `ngrok` | ngrok config from the private overlay (template in `ngrok/ngrok.yml.example`, token via `~/.zshrc.local`) |

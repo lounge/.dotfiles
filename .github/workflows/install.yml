@@ -47,7 +47,7 @@ jobs:
             "$HOME/.zshrc" "$HOME/.p10k.zsh" "$HOME/.tmux.conf" \
             "$HOME/.gitconfig" "$HOME/.gitconfig-personal" \
             "$HOME/.config/ghostty/config" "$HOME/.config/zed/settings.json" \
-            "$HOME/.claude/settings.json" "$HOME/.claude/CLAUDE.md" "$HOME/.claude/agents" \
+            "$HOME/.claude/settings.json" "$HOME/.claude/CLAUDE.md" "$HOME/.claude/agents" "$HOME/.claude/hooks/no-attribution.sh" \
             "$HOME/.config/herdr/config.toml" \
             "$HOME/.config/opencode/opencode.json" \
             "$HOME"/.claude/skills/*; do
