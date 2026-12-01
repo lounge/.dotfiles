@@ -6,7 +6,7 @@
 #
 # Usage: ./install.sh [category[:item,item...]] ...
 #   app   dev GUI apps      (ghostty rider zed fork docker lmstudio postman)
-#   cli   command-line tools (git tmux gh az mkcert ngrok claude herdr opencode smtp4dev)
+#   cli   command-line tools (git tmux gh jq az mkcert ngrok claude herdr opencode smtp4dev)
 #   lang  language toolchains (node dotnet aspire go rust odin)
 #   misc  non-dev apps       (brave discord telegram)
 #   conf  shell stack        (fonts zsh tmux)
@@ -36,7 +36,7 @@ usage() { sed -n '/^# Usage/,/^# No arguments/s/^# \{0,1\}//p' "${BASH_SOURCE[0]
 
 # --- Category selection -------------------------------------------------------
 APP_KNOWN="ghostty rider zed fork docker lmstudio postman"
-CLI_KNOWN="git tmux gh az mkcert ngrok claude herdr opencode smtp4dev"
+CLI_KNOWN="git tmux gh jq az mkcert ngrok claude herdr opencode smtp4dev"
 LANG_KNOWN="node dotnet aspire go rust odin"
 MISC_KNOWN="brave discord telegram"
 CONF_KNOWN="fonts zsh tmux"
@@ -179,6 +179,7 @@ install_cli() {
   want "$CLI_ITEMS" git    && bi git
   want "$CLI_ITEMS" tmux   && bi tmux
   want "$CLI_ITEMS" gh     && bi gh
+  want "$CLI_ITEMS" jq     && bi jq   # also used by the git clean filter on claude/settings.json
   want "$CLI_ITEMS" az     && bi azure-cli
   want "$CLI_ITEMS" mkcert && bi mkcert
   want "$CLI_ITEMS" ngrok  && bc ngrok
@@ -329,6 +330,14 @@ install_link() {
     link "$DOTFILES/claude/settings.json" "$HOME/.claude/settings.json"
     link "$DOTFILES/claude/CLAUDE.md"      "$HOME/.claude/CLAUDE.md"
     link "$DOTFILES/claude/agents"         "$HOME/.claude/agents"
+    # Claude Code writes a per-project autoMode.environment block (repo paths, internal
+    # hosts) into the live settings.json. The clean filter declared in .gitattributes
+    # drops it on commit so it never reaches the public repo. Filters are per-clone config.
+    if command -v jq >/dev/null; then
+      git -C "$DOTFILES" config filter.strip-automode.clean "jq 'del(.autoMode)'"
+    else
+      skip "jq missing: run './install.sh cli:jq' then re-run link:claude so the settings.json clean filter is active"
+    fi
   fi
   # Same for ~/.config/herdr — config.toml only, the rest is sockets, logs and session state
   want "$LINK_ITEMS" herdr && link "$DOTFILES/herdr/config.toml" "$HOME/.config/herdr/config.toml"

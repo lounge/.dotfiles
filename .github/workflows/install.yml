@@ -31,6 +31,15 @@ jobs:
             exit 1
           fi
 
+      # The clean filter in .gitattributes should keep this block out of every commit;
+      # this catches a clone where the filter was never configured.
+      - name: Verify no autoMode block is tracked in claude/settings.json
+        run: |
+          if grep -q '"autoMode"' claude/settings.json; then
+            echo "claude/settings.json contains an autoMode block, run ./install.sh link:claude and re-add the file"
+            exit 1
+          fi
+
       - name: Verify symlinks
         run: |
           fail=0
