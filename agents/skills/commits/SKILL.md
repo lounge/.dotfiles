@@ -1,6 +1,7 @@
 ---
 name: commits
 description: Commit changes using micro commits with conventional commit messages. Analyzes git diff, groups related files, and proposes commits for approval. Use when the user wants to commit their changes or invokes /commit.
+allowed-tools: Bash(git status *), Bash(git diff *), Bash(git log *), Bash(git add *), Bash(git commit *)
 ---
 
 You're going to commit the changes in the current branch using micro commits with conventional commit messages.
