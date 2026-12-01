@@ -80,13 +80,14 @@ jobs:
 
   cask-urls:
     name: app/misc download URLs reachable
-    runs-on: macos-latest
-    env:
-      HOMEBREW_NO_AUTO_UPDATE: "1"
+    # Runs on Linux on purpose: macOS arm64 runners are capacity-constrained and
+    # this job has sat in their queue until GitHub cancelled it. The Homebrew JSON
+    # API serves each cask's arm64 macOS download URL without brew installed.
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
 
-      # Resolves each cask's download URL for this machine via brew and probes it
+      # Resolves each cask's download URL from the Homebrew API and probes it
       # with a HEAD request (range request fallback), without downloading.
       - name: Check cask URLs
         run: |
@@ -94,7 +95,7 @@ jobs:
           casks=$(sed -n '/^install_app()/,/^}/p; /^install_misc()/,/^}/p' install.sh \
                   | grep -oE '\bbc [a-z0-9-]+' | awk '{print $2}')
           for cask in $casks; do
-            url=$(brew info --cask --json=v2 "$cask" | jq -r '.casks[0].url')
+            url=$(curl -fsSL --max-time 30 "https://formulae.brew.sh/api/cask/$cask.json" | jq -r '.url')
             if [ -z "$url" ] || [ "$url" = null ]; then
               echo "FAIL $cask: could not resolve URL"; fail=1; continue
             fi
