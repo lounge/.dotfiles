@@ -17,9 +17,16 @@
 #   ./install.sh lang:node,dotnet    only node + dotnet
 #   ./install.sh app:zed cli link    mix and match
 # No arguments = install everything.
+#
+# Files that name employers, clients or internal hosts live in a private overlay
+# repo (default: .dotfiles-private next to this repo, override with DOTFILES_PRIVATE).
+# link:git and link:ngrok clone it from DOTFILES_PRIVATE_REPO when it is missing, then
+# link from it; if the clone fails (no SSH key, no access) they print a hint instead.
 set -euo pipefail
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DOTFILES_PRIVATE="${DOTFILES_PRIVATE:-$(dirname "$DOTFILES")/.dotfiles-private}"
+DOTFILES_PRIVATE_REPO="${DOTFILES_PRIVATE_REPO:-git@github.com:lounge/.dotfiles-private.git}"
 BACKUP_DIR="$HOME/.dotfiles-backup-$(date +%Y%m%d-%H%M%S)"
 
 info()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
@@ -118,6 +125,34 @@ link() {
   mkdir -p "$(dirname "$dst")"
   ln -s "$src" "$dst"
   skip "$dst -> $src"
+}
+
+# Clone the private overlay once if it is missing. Tried at most once per run; a failed clone
+# (no SSH key yet, no access on this machine) is not fatal, the private links just skip.
+PRIVATE_CLONE_TRIED=false
+ensure_private() {
+  [ -d "$DOTFILES_PRIVATE/.git" ] && return 0
+  $PRIVATE_CLONE_TRIED && return 1
+  PRIVATE_CLONE_TRIED=true
+  info "Cloning private overlay into $DOTFILES_PRIVATE"
+  # Never prompt: no tty on CI, and a missing SSH key should fail fast, not hang
+  if GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="ssh -o BatchMode=yes" \
+     git clone --quiet "$DOTFILES_PRIVATE_REPO" "$DOTFILES_PRIVATE" 2>/dev/null; then
+    return 0
+  fi
+  skip "could not clone $DOTFILES_PRIVATE_REPO (no SSH key or no access?), private files will not be linked"
+  return 1
+}
+
+# Like link, but the source is $1 inside the private overlay repo; skipped with a hint when absent.
+link_private() {
+  local rel="$1" dst="$2"
+  ensure_private || true
+  if [ -f "$DOTFILES_PRIVATE/$rel" ]; then
+    link "$DOTFILES_PRIVATE/$rel" "$dst"
+  else
+    skip "$dst not linked: $rel is private and $DOTFILES_PRIVATE is unavailable, clone it (see README) and re-run"
+  fi
 }
 
 # --- app: dev GUI applications ------------------------------------------------
@@ -280,7 +315,8 @@ install_link() {
   if want "$LINK_ITEMS" git; then
     link "$DOTFILES/git/.gitconfig"          "$HOME/.gitconfig"
     link "$DOTFILES/git/.gitconfig-personal" "$HOME/.gitconfig-personal"
-    link "$DOTFILES/git/.gitconfig-work"     "$HOME/.gitconfig-work"
+    # Work identity names the employer, so it comes from the private overlay
+    link_private "git/.gitconfig-work" "$HOME/.gitconfig-work"
   fi
   want "$LINK_ITEMS" ghostty && link "$DOTFILES/ghostty/config" "$HOME/.config/ghostty/config"
   # Only settings.json is tracked — the rest of ~/.config/zed is Zed-internal state
@@ -298,9 +334,11 @@ install_link() {
   want "$LINK_ITEMS" herdr && link "$DOTFILES/herdr/config.toml" "$HOME/.config/herdr/config.toml"
   # Same for ~/.config/opencode — opencode.json only; plugins/tui.jsonc are herdr-managed, service.json holds a secret
   want "$LINK_ITEMS" opencode && link "$DOTFILES/opencode/opencode.json" "$HOME/.config/opencode/opencode.json"
-  # The authtoken is deliberately not in the repo — set NGROK_AUTHTOKEN in ~/.zshrc.local
+  # Endpoints name clients and internal hosts, so the real file lives in the private overlay
+  # (ngrok/ngrok.yml.example here shows the shape). The authtoken is not in either repo —
+  # set NGROK_AUTHTOKEN in ~/.zshrc.local.
   if want "$LINK_ITEMS" ngrok; then
-    link "$DOTFILES/ngrok/ngrok.yml" "$HOME/Library/Application Support/ngrok/ngrok.yml"
+    link_private "ngrok/ngrok.yml" "$HOME/Library/Application Support/ngrok/ngrok.yml"
     grep -qs NGROK_AUTHTOKEN "$HOME/.zshrc.local" || \
       skip "ngrok authtoken missing: add 'export NGROK_AUTHTOKEN=<token>' to ~/.zshrc.local"
   fi

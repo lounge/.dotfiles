@@ -36,12 +36,11 @@ jobs:
           fail=0
           for f in \
             "$HOME/.zshrc" "$HOME/.p10k.zsh" "$HOME/.tmux.conf" \
-            "$HOME/.gitconfig" "$HOME/.gitconfig-personal" "$HOME/.gitconfig-work" \
+            "$HOME/.gitconfig" "$HOME/.gitconfig-personal" \
             "$HOME/.config/ghostty/config" "$HOME/.config/zed/settings.json" \
             "$HOME/.claude/settings.json" "$HOME/.claude/CLAUDE.md" "$HOME/.claude/agents" \
             "$HOME/.config/herdr/config.toml" \
             "$HOME/.config/opencode/opencode.json" \
-            "$HOME/Library/Application Support/ngrok/ngrok.yml" \
             "$HOME"/.claude/skills/*; do
             if [ -L "$f" ] && [ -e "$f" ]; then
               echo "ok   $f -> $(readlink "$f")"

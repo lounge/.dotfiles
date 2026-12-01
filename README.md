@@ -4,6 +4,8 @@
 
 Personal macOS setup — tools, apps, and configs. Idempotent: re-run anytime, replaced files are backed up to `~/.dotfiles-backup-<timestamp>/`.
 
+Files that name employers, clients or internal hosts (work git identity, ngrok endpoints) live in a separate private overlay repo. `install.sh` clones it to `.dotfiles-private` next to this one on first run (override the path with `DOTFILES_PRIVATE`, the remote with `DOTFILES_PRIVATE_REPO`) and links from it. If the clone fails, for example before an SSH key is set up, the private links are skipped with a hint and everything else installs normally. Tokens live in `~/.zshrc.local`, tracked nowhere.
+
 ## Install
 
 ```sh
@@ -50,13 +52,13 @@ cd ~/.dotfiles
 |        | `tmux` | tpm (tmux plugin manager) |
 | `link` | `zsh` | `.zshrc` + `.p10k.zsh` |
 |        | `tmux` | `.tmux.conf` + tmux plugins |
-|        | `git` | gitconfigs |
+|        | `git` | gitconfigs (`.gitconfig-work` from the private overlay) |
 |        | `ghostty` | ghostty config |
 |        | `zed` | zed settings |
 |        | `claude` | claude settings, global `CLAUDE.md` + sub-agents (`~/.claude/agents`) |
 |        | `herdr` | herdr config |
 |        | `opencode` | opencode config |
-|        | `ngrok` | ngrok config (endpoints only, token via `~/.zshrc.local`) |
+|        | `ngrok` | ngrok config from the private overlay (template in `ngrok/ngrok.yml.example`, token via `~/.zshrc.local`) |
 |        | `skills` | Claude Code skills |
 
 `category` alone = all its items. No arguments = everything. `link` needs no brew (network only to fetch missing tmux plugins).

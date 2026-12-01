@@ -1,0 +1,16 @@
+# Shape of the real .dotfiles-private/ngrok/ngrok.yml (private overlay repo next to this one). Endpoints are per client, so the
+# real file is private; the authtoken is set via NGROK_AUTHTOKEN in ~/.zshrc.local.
+version: "3"
+
+endpoints:
+  - name: example-www
+    url: https://example-www.eu.ngrok.io
+    upstream:
+      url: https://example-www.local.test:8001
+    traffic_policy:
+      on_http_request:
+        - actions:
+            - type: add-headers
+              config:
+                headers:
+                  host: "example-www.local.test:8001"
