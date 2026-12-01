@@ -57,13 +57,23 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 
 ### 4. Spawn both sub-agents in parallel
 
-**Standards sub-agent prompt** should include:
+Spawn both in the same turn so they run concurrently. Each must run in a **fresh context**: the reviewer must not share the conversation that produced the code.
+
+**Preferred: named agents.** If the harness lists `standards-reviewer` and `spec-reviewer` as available agent types (Claude Code loads them from `~/.claude/agents/`), spawn those by name. They carry their own brief, model and read-only tool set, and the Standards agent already has the smell baseline, so do not paste it. Give each only:
+
+- The full diff command and commit list.
+- Standards agent: the list of standards-source files from step 3.
+- Spec agent: the path or fetched contents of the spec.
+
+**Fallback: inline prompts.** If the named agents are not available (another CLI, or the agents are not linked), spawn generic sub-agents with these prompts:
+
+*Standards* prompt should include:
 
 - The full diff command and commit list.
 - The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
 - The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words."
 
-**Spec sub-agent prompt** should include:
+*Spec* prompt should include:
 
 - The diff command and commit list.
 - The path or fetched contents of the spec.
