@@ -36,7 +36,6 @@ cd ~/.dotfiles
 |        | `mkcert` | mkcert |
 |        | `ngrok` | ngrok |
 |        | `claude` | Claude Code (native installer) |
-|        | `herdr` | herdr (native installer) |
 |        | `opencode` | opencode (native installer) |
 |        | `smtp4dev` | smtp4dev (dotnet global tool) |
 | `lang` | `node` | fnm + Node LTS |
@@ -57,7 +56,6 @@ cd ~/.dotfiles
 |        | `ghostty` | ghostty config |
 |        | `zed` | zed settings |
 |        | `claude` | claude settings, global `CLAUDE.md` + sub-agents (`~/.claude/agents`), the no-attribution commit hook; sets the git clean filter that strips `autoMode` from `settings.json` on commit |
-|        | `herdr` | herdr config |
 |        | `opencode` | opencode config |
 |        | `ngrok` | ngrok config from the private overlay (template in `ngrok/ngrok.yml.example`, token via `~/.zshrc.local`) |
 |        | `skills` | Claude Code skills |
@@ -75,7 +73,6 @@ cd ~/.dotfiles
 | `zed/settings.json` | `~/.config/zed/settings.json` |
 | `claude/settings.json` | `~/.claude/settings.json` |
 | `claude/CLAUDE.md` | `~/.claude/CLAUDE.md` — global instructions for every project |
-| `herdr/config.toml` | `~/.config/herdr/config.toml` |
 | `opencode/opencode.json` | `~/.config/opencode/opencode.json` |
 | `ngrok/ngrok.yml` | `~/Library/Application Support/ngrok/ngrok.yml` |
 | `agents/skills/*` | `~/.agents/skills/*` + `~/.claude/skills/*` |
@@ -87,7 +84,6 @@ Symlinks mean edits in the repo apply immediately — just commit when done.
 - Secrets live in `~/.zshrc.local` (untracked, sourced by `.zshrc`). ngrok needs `export NGROK_AUTHTOKEN=<token>` there — the tracked `ngrok.yml` has no token.
 - Rider: import `rider/settings.zip` via **Manage Settings → Import**.
 - LM Studio CLI (`lms`): launch the app once to bootstrap it.
-- herdr: the `hooks` block in `claude/settings.json` and `~/.claude/hooks/herdr-agent-state.sh` are written by `herdr integration`, not by hand. On a fresh machine the hook fails harmlessly at Claude Code startup until that integration is installed.
 
 ## CI
 

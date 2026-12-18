@@ -6,11 +6,11 @@
 #
 # Usage: ./install.sh [category[:item,item...]] ...
 #   app   dev GUI apps      (ghostty rider zed fork docker lmstudio postman)
-#   cli   command-line tools (git tmux gh jq az mkcert ngrok claude herdr opencode smtp4dev)
+#   cli   command-line tools (git tmux gh jq az mkcert ngrok claude opencode smtp4dev)
 #   lang  language toolchains (node dotnet aspire go rust odin)
 #   misc  non-dev apps       (brave discord telegram)
 #   conf  shell stack        (fonts zsh tmux)
-#   link  config symlinks    (zsh tmux git ghostty zed claude herdr opencode ngrok skills)
+#   link  config symlinks    (zsh tmux git ghostty zed claude opencode ngrok skills)
 # Examples:
 #   ./install.sh                     everything
 #   ./install.sh lang                all of lang
@@ -36,11 +36,11 @@ usage() { sed -n '/^# Usage/,/^# No arguments/s/^# \{0,1\}//p' "${BASH_SOURCE[0]
 
 # --- Category selection -------------------------------------------------------
 APP_KNOWN="ghostty rider zed fork docker lmstudio postman"
-CLI_KNOWN="git tmux gh jq az mkcert ngrok claude herdr opencode smtp4dev"
+CLI_KNOWN="git tmux gh jq az mkcert ngrok claude opencode smtp4dev"
 LANG_KNOWN="node dotnet aspire go rust odin"
 MISC_KNOWN="brave discord telegram"
 CONF_KNOWN="fonts zsh tmux"
-LINK_KNOWN="zsh tmux git ghostty zed claude herdr opencode ngrok skills"
+LINK_KNOWN="zsh tmux git ghostty zed claude opencode ngrok skills"
 
 DO_APP=false  APP_ITEMS=""
 DO_CLI=false  CLI_ITEMS=""
@@ -190,12 +190,6 @@ install_cli() {
     curl -fsSL https://claude.ai/install.sh | bash
   fi
 
-  # herdr via native installer (self-updating with `herdr update`, lands in ~/.local/bin)
-  if want "$CLI_ITEMS" herdr && ! command -v herdr >/dev/null; then
-    info "Installing herdr"
-    curl -fsSL https://herdr.dev/install.sh | sh
-  fi
-
   # opencode via native installer (self-updating with `opencode upgrade`, lands in ~/.opencode/bin)
   if want "$CLI_ITEMS" opencode && ! command -v opencode >/dev/null; then
     info "Installing opencode"
@@ -324,13 +318,11 @@ install_link() {
   want "$LINK_ITEMS" zed && link "$DOTFILES/zed/settings.json" "$HOME/.config/zed/settings.json"
   # Same for ~/.claude — settings.json (model, plugins/marketplaces), CLAUDE.md and the agents/
   # directory (sub-agent definitions the review skills spawn) only, rest is runtime state.
-  # The hooks block in settings.json and ~/.claude/hooks/herdr-agent-state.sh are written by
-  # `herdr integration`, not by hand; herdr re-creates both when its integration is (re)installed.
   if want "$LINK_ITEMS" claude; then
     link "$DOTFILES/claude/settings.json" "$HOME/.claude/settings.json"
     link "$DOTFILES/claude/CLAUDE.md"      "$HOME/.claude/CLAUDE.md"
     link "$DOTFILES/claude/agents"         "$HOME/.claude/agents"
-    # File-level link: ~/.claude/hooks also holds herdr's generated hook, so the dir itself stays unlinked
+    # File-level link: the ~/.claude/hooks dir itself stays unlinked so tools can drop their own hooks there
     link "$DOTFILES/claude/hooks/no-attribution.sh" "$HOME/.claude/hooks/no-attribution.sh"
     # Claude Code writes a per-project autoMode.environment block (repo paths, internal
     # hosts) into the live settings.json. The clean filter declared in .gitattributes
@@ -341,9 +333,7 @@ install_link() {
       skip "jq missing: run './install.sh cli:jq' then re-run link:claude so the settings.json clean filter is active"
     fi
   fi
-  # Same for ~/.config/herdr — config.toml only, the rest is sockets, logs and session state
-  want "$LINK_ITEMS" herdr && link "$DOTFILES/herdr/config.toml" "$HOME/.config/herdr/config.toml"
-  # Same for ~/.config/opencode — opencode.json only; plugins/tui.jsonc are herdr-managed, service.json holds a secret
+  # Same for ~/.config/opencode — opencode.json only; the rest is runtime state and service.json holds a secret
   want "$LINK_ITEMS" opencode && link "$DOTFILES/opencode/opencode.json" "$HOME/.config/opencode/opencode.json"
   # Endpoints name clients and internal hosts, so the real file lives in the private overlay
   # (ngrok/ngrok.yml.example here shows the shape). The authtoken is not in either repo —
