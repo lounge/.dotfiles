@@ -2,7 +2,7 @@
   "env": {
     "CLAUDE_CODE_SUBAGENT_MODEL": "opus"
   },
-  "model": "fable",
+  "model": "opus",
   "hooks": {
     "SessionStart": [
       {
